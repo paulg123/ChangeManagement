@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NYL Change Management Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0f1117;
+    --bg-surface: #181c27;
+    --bg-card: #1e2333;
+    --bg-input: #252a3a;
+    --border: rgba(255,255,255,0.08);
+    --border-accent: rgba(255,255,255,0.15);
+    --text: #e8eaf0;
+    --text-muted: #8890a8;
+    --text-dim: #5a6278;
+    --accent: #4f8ef7;
+    --accent-soft: rgba(79,142,247,0.12);
+    --accent-border: rgba(79,142,247,0.3);
+    --success: #3ecf8e;
+    --success-soft: rgba(62,207,142,0.1);
+    --warning: #f59e0b;
+    --warning-soft: rgba(245,158,11,0.1);
+    --danger: #ef4444;
+    --danger-soft: rgba(239,68,68,0.1);
+    --nysgc: #a78bfa;
+    --nysgc-soft: rgba(167,139,250,0.1);
+    --font: 'IBM Plex Sans', sans-serif;
+    --mono: 'IBM Plex Mono', monospace;
+    --radius: 8px;
+    --radius-lg: 12px;
+  }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  /* ── Layout ── */
+  .shell { display: flex; height: 100vh; overflow: hidden; }
+
+  .sidebar {
+    width: 220px;
+    min-width: 220px;
+    background: var(--bg-surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+  }
+
+  .sidebar-logo {
+    padding: 20px 18px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sidebar-logo .org { font-size: 11px; color: var(--text-dim); letter-spacing: 0.08em; text-transform: uppercase; font-weight: 500; margin-bottom: 2px; }
+  .sidebar-logo .app { font-size: 15px; font-weight: 600; color: var(--text); }
+
+  .sidebar-section { padding: 16px 12px 4px; }
+  .sidebar-section-label { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-dim); font-weight: 500; padding: 0 6px; margin-bottom: 4px; }
+
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 10px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 400;
+    transition: background 0.15s, color 0.15s;
+    margin-bottom: 1px;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.05); color: var(--text); }
+  .nav-item.active { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border); }
+  .nav-item .nav-icon { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.7; }
+  .nav-item.active .nav-icon { opacity: 1; }
+  .nav-badge { margin-left: auto; background: var(--danger); color: #fff; font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 10px; }
+
+  .sidebar-footer { margin-top: auto; padding: 12px; border-top: 1px solid var(--border); }
+  .user-pill { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: var(--radius); }
+  .avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--accent-soft); border: 1px solid var(--accent-border); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: var(--accent); flex-shrink: 0; }
+  .user-info .name { font-size: 12px; font-weight: 500; color: var(--text); }
+  .user-info .role { font-size: 11px; color: var(--text-dim); }
+
+  /* ── Main ── */
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+  .topbar {
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    height: 52px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 12px; }
+  .page-title { font-size: 15px; font-weight: 600; color: var(--text); }
+  .page-sub { font-size: 12px; color: var(--text-dim); }
+  .topbar-right { display: flex; align-items: center; gap: 8px; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 14px; border-radius: var(--radius);
+    font-family: var(--font); font-size: 13px; font-weight: 500;
+    cursor: pointer; border: none; transition: all 0.15s;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #3a7de8; }
+  .btn-ghost { background: transparent; color: var(--text-muted); border: 1px solid var(--border-accent); }
+  .btn-ghost:hover { background: rgba(255,255,255,0.05); color: var(--text); }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+  .content { flex: 1; overflow-y: auto; padding: 24px; }
+
+  /* ── Views ── */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ── Dashboard ── */
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
+  .stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px 18px;
+  }
+  .stat-label { font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 8px; }
+  .stat-value { font-size: 28px; font-weight: 600; line-height: 1; margin-bottom: 4px; }
+  .stat-sub { font-size: 11px; color: var(--text-dim); }
+  .stat-accent { color: var(--accent); }
+  .stat-warning { color: var(--warning); }
+  .stat-success { color: var(--success); }
+  .stat-danger { color: var(--danger); }
+
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .section-title { font-size: 13px; font-weight: 600; color: var(--text); letter-spacing: 0.02em; }
+
+  /* ── Change Table ── */
+  .table-wrap { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+  .change-table { width: 100%; border-collapse: collapse; }
+  .change-table th {
+    text-align: left; padding: 10px 16px;
+    font-size: 11px; font-weight: 500; color: var(--text-dim);
+    letter-spacing: 0.06em; text-transform: uppercase;
+    border-bottom: 1px solid var(--border); background: var(--bg-surface);
+  }
+  .change-table td { padding: 12px 16px; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .change-table tr:last-child td { border-bottom: none; }
+  .change-table tr:hover td { background: rgba(255,255,255,0.02); cursor: pointer; }
+  .chg-id { font-family: var(--mono); font-size: 12px; color: var(--accent); }
+  .chg-title { color: var(--text); font-weight: 500; }
+  .chg-meta { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+
+  /* ── Status Pills ── */
+  .status { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 500; white-space: nowrap; }
+  .status::before { content: ''; width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+  .s-draft { background: rgba(255,255,255,0.06); color: var(--text-dim); }
+  .s-draft::before { background: var(--text-dim); }
+  .s-review { background: rgba(245,158,11,0.12); color: var(--warning); }
+  .s-review::before { background: var(--warning); }
+  .s-internal-approved { background: rgba(62,207,142,0.1); color: var(--success); }
+  .s-internal-approved::before { background: var(--success); }
+  .s-nysgc { background: var(--nysgc-soft); color: var(--nysgc); }
+  .s-nysgc::before { background: var(--nysgc); }
+  .s-nysgc-approved { background: rgba(167,139,250,0.15); color: var(--nysgc); }
+  .s-nysgc-approved::before { background: var(--nysgc); }
+  .s-scheduled { background: var(--accent-soft); color: var(--accent); }
+  .s-scheduled::before { background: var(--accent); }
+  .s-in-progress { background: rgba(79,142,247,0.15); color: var(--accent); animation: pulse-border 2s infinite; }
+  .s-in-progress::before { background: var(--accent); animation: pulse-dot 2s infinite; }
+  .s-completed { background: var(--success-soft); color: var(--success); }
+  .s-completed::before { background: var(--success); }
+  .s-failed { background: var(--danger-soft); color: var(--danger); }
+  .s-failed::before { background: var(--danger); }
+
+  @keyframes pulse-dot { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+  /* ── Risk ── */
+  .risk { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+  .r-low { background: var(--success-soft); color: var(--success); }
+  .r-medium { background: var(--warning-soft); color: var(--warning); }
+  .r-high { background: var(--danger-soft); color: var(--danger); }
+
+  /* ── Approvals ── */
+  .approval-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .approval-card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg);
+    padding: 16px;
+  }
+  .approval-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .approval-card-title { font-size: 13px; font-weight: 600; }
+  .approval-card-id { font-family: var(--mono); font-size: 11px; color: var(--accent); }
+  .approval-role-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .approval-role-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .role-name { font-size: 12px; color: var(--text-muted); }
+  .role-approver { font-size: 12px; color: var(--text); font-weight: 500; }
+  .approve-btn { padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer; border: none; font-family: var(--font); }
+  .approve-btn.approve { background: var(--success-soft); color: var(--success); border: 1px solid rgba(62,207,142,0.2); }
+  .approve-btn.approve:hover { background: rgba(62,207,142,0.2); }
+  .approve-btn.reject { background: var(--danger-soft); color: var(--danger); border: 1px solid rgba(239,68,68,0.2); }
+  .approve-btn.reject:hover { background: rgba(239,68,68,0.2); }
+  .approved-tag { font-size: 11px; color: var(--success); display: flex; align-items: center; gap: 4px; }
+  .rejected-tag { font-size: 11px; color: var(--danger); }
+  .pending-tag { font-size: 11px; color: var(--text-dim); }
+
+  /* ── Timeline ── */
+  .timeline { padding: 4px 0; }
+  .tl-item { display: flex; gap: 12px; margin-bottom: 16px; position: relative; }
+  .tl-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex-shrink: 0; margin-top: 5px; }
+  .tl-dot.done { background: var(--success); }
+  .tl-dot.pending { background: var(--border-accent); }
+  .tl-line { position: absolute; left: 3.5px; top: 13px; bottom: -16px; width: 1px; background: var(--border); }
+  .tl-item:last-child .tl-line { display: none; }
+  .tl-label { font-size: 12px; font-weight: 500; color: var(--text); }
+  .tl-time { font-size: 11px; color: var(--text-dim); }
+
+  /* ── Modal / Detail ── */
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 100; display: none; align-items: center; justify-content: center; }
+  .overlay.open { display: flex; }
+  .modal {
+    background: var(--bg-card); border: 1px solid var(--border-accent);
+    border-radius: 16px; width: 720px; max-height: 85vh;
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .modal-header { padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: flex-start; justify-content: space-between; }
+  .modal-title { font-size: 16px; font-weight: 600; }
+  .modal-id { font-family: var(--mono); font-size: 12px; color: var(--accent); margin-top: 2px; }
+  .modal-close { background: none; border: none; color: var(--text-dim); font-size: 18px; cursor: pointer; padding: 2px 6px; border-radius: 4px; }
+  .modal-close:hover { color: var(--text); background: rgba(255,255,255,0.05); }
+  .modal-body { padding: 24px; overflow-y: auto; flex: 1; }
+  .modal-footer { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; gap: 8px; justify-content: flex-end; }
+
+  .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+  .detail-field { }
+  .detail-label { font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+  .detail-val { font-size: 13px; color: var(--text); }
+  .detail-block { margin-bottom: 20px; }
+  .detail-block-label { font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+  .detail-text { font-size: 13px; color: var(--text-muted); line-height: 1.6; background: var(--bg-input); border-radius: var(--radius); padding: 10px 12px; }
+
+  /* ── Submit Form ── */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-field { display: flex; flex-direction: column; gap: 6px; }
+  .form-field.full { grid-column: 1 / -1; }
+  .form-label { font-size: 12px; font-weight: 500; color: var(--text-muted); }
+  .form-label .req { color: var(--danger); margin-left: 2px; }
+  .form-input, .form-select, .form-textarea {
+    background: var(--bg-input); border: 1px solid var(--border-accent);
+    border-radius: var(--radius); color: var(--text); font-family: var(--font);
+    font-size: 13px; padding: 9px 12px; outline: none;
+    transition: border-color 0.15s;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--accent); }
+  .form-textarea { resize: vertical; min-height: 80px; }
+  .form-select option { background: var(--bg-card); }
+  .gate-notice { background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.2); border-radius: var(--radius); padding: 10px 14px; font-size: 12px; color: var(--warning); margin-top: 8px; }
+
+  /* ── NOC Panel ── */
+  .noc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+  .noc-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px; }
+  .noc-phase { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-dim); margin-bottom: 8px; }
+  .noc-change-name { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .noc-window { font-size: 11px; color: var(--text-dim); margin-bottom: 12px; }
+  .noc-action-row { display: flex; gap: 6px; }
+
+  /* ── Scrollbar ── */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+
+  /* ── Tabs ── */
+  .tab-bar { display: flex; gap: 2px; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
+  .tab { padding: 8px 16px; font-size: 13px; color: var(--text-dim); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all 0.15s; }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 500; }
+
+  /* ── Empty state ── */
+  .empty { text-align: center; padding: 48px 0; color: var(--text-dim); font-size: 13px; }
+
+  /* ── Search/filter bar ── */
+  .filter-bar { display: flex; gap: 8px; margin-bottom: 16px; align-items: center; }
+  .filter-input { flex: 1; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); font-family: var(--font); font-size: 13px; padding: 8px 12px; outline: none; }
+  .filter-input:focus { border-color: var(--accent-border); }
+  .filter-select { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text-muted); font-family: var(--font); font-size: 12px; padding: 7px 10px; outline: none; cursor: pointer; }
+
+  /* ── Alert banner ── */
+  .alert-banner { display: flex; align-items: center; gap: 10px; background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.2); border-radius: var(--radius); padding: 10px 14px; margin-bottom: 16px; font-size: 12px; color: var(--warning); }
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="org">NYNOC · Everi</div>
+      <div class="app">Change Management</div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Navigation</div>
+      <div class="nav-item active" onclick="switchView('dashboard')">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><rect x="1" y="1" width="6" height="6" rx="1" fill="currentColor" opacity=".7"/><rect x="9" y="1" width="6" height="6" rx="1" fill="currentColor" opacity=".7"/><rect x="1" y="9" width="6" height="6" rx="1" fill="currentColor" opacity=".4"/><rect x="9" y="9" width="6" height="6" rx="1" fill="currentColor" opacity=".4"/></svg>
+        Dashboard
+      </div>
+      <div class="nav-item" onclick="switchView('all-changes')">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><path d="M2 4h12M2 8h12M2 12h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        All Changes
+      </div>
+      <div class="nav-item" onclick="switchView('approvals')">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><path d="M3 8l3.5 3.5L13 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Approvals
+        <span class="nav-badge">3</span>
+      </div>
+      <div class="nav-item" onclick="switchView('noc')">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5"/><path d="M8 5v3.5l2 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        NOC View
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">My Work</div>
+      <div class="nav-item" onclick="switchView('my-changes')">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="5" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M2 14c0-3.314 2.686-5 6-5s6 1.686 6 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        My Changes
+      </div>
+      <div class="nav-item" onclick="openSubmitModal()">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5"/><path d="M8 5v6M5 8h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Submit Change
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-pill">
+        <div class="avatar">PD</div>
+        <div class="user-info">
+          <div class="name">Paul D.</div>
+          <div class="role">NOC · CPO</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <div>
+          <div class="page-title" id="page-title">Dashboard</div>
+          <div class="page-sub" id="page-sub">Overview of all active changes</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button class="btn btn-ghost btn-sm">Export</button>
+        <button class="btn btn-primary btn-sm" onclick="openSubmitModal()">+ New Change</button>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- ── Dashboard ── -->
+      <div id="view-dashboard" class="view active">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Active Changes</div>
+            <div class="stat-value stat-accent">7</div>
+            <div class="stat-sub">Across all states</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Pending Approval</div>
+            <div class="stat-value stat-warning">3</div>
+            <div class="stat-sub">Awaiting review</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">NYSGC Pending</div>
+            <div class="stat-value" style="color:var(--nysgc)">2</div>
+            <div class="stat-sub">Regulatory queue</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Scheduled (7d)</div>
+            <div class="stat-value stat-success">4</div>
+            <div class="stat-sub">Next 7 days</div>
+          </div>
+        </div>
+
+        <div class="alert-banner">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 2L14.5 13H1.5L8 2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 7v3M8 11.5v.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          NYL-0042 escalation: Approval pending for 73 hours — NOC review overdue. Escalation sent to CPO.
+        </div>
+
+        <div class="section-header">
+          <div class="section-title">Recent Changes</div>
+          <button class="btn btn-ghost btn-sm" onclick="switchView('all-changes')">View all →</button>
+        </div>
+        <div class="table-wrap">
+          <table class="change-table" id="dash-table"></table>
+        </div>
+      </div>
+
+      <!-- ── All Changes ── -->
+      <div id="view-all-changes" class="view">
+        <div class="filter-bar">
+          <input class="filter-input" placeholder="Search by ID, title, or requestor…" oninput="filterChanges(this.value)" />
+          <select class="filter-select" onchange="filterByStatus(this.value)">
+            <option value="">All Statuses</option>
+            <option>Draft</option>
+            <option>Internal Review</option>
+            <option>Internal Approved</option>
+            <option>Pending NYSGC</option>
+            <option>NYSGC Approved</option>
+            <option>Scheduled</option>
+            <option>In Progress</option>
+            <option>Completed</option>
+            <option>Failed / Rolled Back</option>
+          </select>
+          <select class="filter-select">
+            <option value="">All Risk Levels</option>
+            <option>Low</option>
+            <option>Medium</option>
+            <option>High</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table class="change-table" id="all-table"></table>
+        </div>
+      </div>
+
+      <!-- ── Approvals ── -->
+      <div id="view-approvals" class="view">
+        <div class="tab-bar">
+          <div class="tab active" onclick="switchTab(this,'tab-pending')">Pending (3)</div>
+          <div class="tab" onclick="switchTab(this,'tab-completed')">Completed</div>
+        </div>
+        <div id="tab-pending">
+          <div class="approval-grid" id="approval-cards"></div>
+        </div>
+        <div id="tab-completed" style="display:none">
+          <div class="empty">No completed approvals to show in this view.</div>
+        </div>
+      </div>
+
+      <!-- ── NOC View ── -->
+      <div id="view-noc" class="view">
+        <div class="section-header" style="margin-bottom:16px">
+          <div class="section-title">Operational Change Monitor</div>
+        </div>
+        <div class="noc-grid" id="noc-cards"></div>
+        <div class="section-header">
+          <div class="section-title">Upcoming Windows (Next 72 hrs)</div>
+        </div>
+        <div class="table-wrap">
+          <table class="change-table" id="noc-table"></table>
+        </div>
+      </div>
+
+      <!-- ── My Changes ── -->
+      <div id="view-my-changes" class="view">
+        <div class="section-header">
+          <div class="section-title">My Submitted Changes</div>
+        </div>
+        <div class="table-wrap">
+          <table class="change-table" id="my-table"></table>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /shell -->
+
+<!-- ── Change Detail Modal ── -->
+<div class="overlay" id="detail-overlay" onclick="closeDetailIfBg(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="modal-title">–</div>
+        <div class="modal-id" id="modal-id">–</div>
+      </div>
+      <button class="modal-close" onclick="closeDetail()">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost btn-sm" onclick="closeDetail()">Close</button>
+      <button id="detail-next-btn" class="btn btn-primary btn-sm">Move to Next Stage</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Submit Change Modal ── -->
+<div class="overlay" id="submit-overlay" onclick="closeSubmitIfBg(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title">Submit New Change</div>
+        <div class="modal-id">New request · All fields required before Internal Review</div>
+      </div>
+      <button class="modal-close" onclick="closeSubmit()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="gate-notice" style="margin-bottom:20px">Gate check: All required fields must be completed before a change can proceed to Internal Review.</div>
+      <div class="form-grid">
+        <div class="form-field full">
+          <label class="form-label">Change Title <span class="req">*</span></label>
+          <input id="f-title" class="form-input" placeholder="Brief, descriptive title" />
+        </div>
+        <div class="form-field full">
+          <label class="form-label">Scope / Description <span class="req">*</span></label>
+          <textarea id="f-scope" class="form-textarea" placeholder="What is being changed and why?"></textarea>
+        </div>
+
+        <div class="form-field full">
+          <label class="form-label">Affected Sites <span class="req">*</span></label>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:var(--bg-input);border:1px solid var(--border-accent);border-radius:var(--radius);padding:12px;">
+            <label style="display:flex;align-items:center;gap:7px;font-size:13px;color:var(--text-muted);cursor:pointer"><input type="checkbox" style="accent-color:var(--accent);width:14px;height:14px" /> Central</label>
+            <label style="display:flex;align-items:center;gap:7px;font-size:13px;color:var(--text-muted);cursor:pointer"><input type="checkbox" style="accent-color:var(--accent);width:14px;height:14px" /> StateWide</label>
+            <label style="display:flex;align-items:center;gap:7px;font-size:13px;color:var(--text-muted);cursor:pointer"><input type="checkbox" style="accent-color:var(--accent);width:14px;height:14px" /> Aqueduct</label>
+            <label style="display:flex;align-items:center;gap:7px;font-size:13px;color:var(--text-muted);cursor:pointer"><input type="checkbox" style="accent-color:var(--accent);width:14px;height:14px" /> Batavia</label>
+            <label style="display:flex;align-items:center;gap:7px;font-size:13px;color:var(--text-muted);cursor:pointer"><input type="checkbox" style="accent-color:var(--accent);width:14px;height:14px" /> Hamburg</label>
+            <label style="display:flex;align-items:center;gap:7px;font-size:13px;color:var(--text-muted);cursor:pointer"><input type="checkbox" style="accent-color:var(--accent);width:14px;height:14px" /> Finger Lakes</label>
+            <label style="display:flex;align-items:center;gap:7px;font-size:13px;color:var(--text-muted);cursor:pointer"><input type="checkbox" style="accent-color:var(--accent);width:14px;height:14px" /> Newburgh</label>
+            <label style="display:flex;align-items:center;gap:7px;font-size:13px;color:var(--text-muted);cursor:pointer"><input type="checkbox" style="accent-color:var(--accent);width:14px;height:14px" /> Saratoga</label>
+            <label style="display:flex;align-items:center;gap:7px;font-size:13px;color:var(--text-muted);cursor:pointer"><input type="checkbox" style="accent-color:var(--accent);width:14px;height:14px" /> Suffolk</label>
+            <label style="display:flex;align-items:center;gap:7px;font-size:13px;color:var(--text-muted);cursor:pointer"><input type="checkbox" style="accent-color:var(--accent);width:14px;height:14px" /> Vernon Downs</label>
+            <label style="display:flex;align-items:center;gap:7px;font-size:13px;color:var(--text-muted);cursor:pointer"><input type="checkbox" style="accent-color:var(--accent);width:14px;height:14px" /> Yonkers</label>
+          </div>
+        </div>
+
+        <div class="form-field full">
+          <label class="form-label">Affected Servers <span class="req">*</span></label>
+          <input id="f-servers" class="form-input" placeholder="e.g. NYL-PROD-01, NYL-DB-02 (comma separated)" />
+        </div>
+
+        <div class="form-field">
+          <label class="form-label">Risk Level <span class="req">*</span></label>
+          <select id="f-risk" class="form-select">
+            <option value="">Select risk…</option>
+            <option>Low</option>
+            <option>Medium</option>
+            <option>High</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label class="form-label">Scheduled Start Date / Time <span class="req">*</span></label>
+          <input id="f-start" class="form-input" type="datetime-local" />
+        </div>
+
+        <div class="form-field">
+          <label class="form-label">JIRA / SF Ticket #</label>
+          <input id="f-sf" class="form-input" placeholder="e.g. JIRA-1234 or SF-112847" />
+        </div>
+        <div class="form-field">
+          <label class="form-label">CR Ticket #</label>
+          <input id="f-cr" class="form-input" placeholder="e.g. CR-2025-041" />
+        </div>
+
+        <div class="form-field">
+          <label class="form-label">Date Submitted</label>
+          <input id="f-date-submitted" class="form-input" type="date" />
+        </div>
+        <div class="form-field">
+          <label class="form-label">Date Required By <span class="req">*</span></label>
+          <input id="f-date-required" class="form-input" type="date" />
+        </div>
+
+        <div class="form-field full">
+          <label class="form-label">Implementation Steps <span class="req">*</span></label>
+          <textarea id="f-steps" class="form-textarea" style="min-height:100px" placeholder="Step-by-step — clear and repeatable"></textarea>
+        </div>
+        <div class="form-field full">
+          <label class="form-label">Rollback Plan <span class="req">*</span></label>
+          <textarea id="f-rollback" class="form-textarea" placeholder="Actionable rollback steps if change fails"></textarea>
+        </div>
+        <div class="form-field">
+          <label class="form-label">Requestor</label>
+          <input class="form-input" value="Paul D." readonly />
+        </div>
+        <div class="form-field">
+          <label class="form-label">Implementer <span class="req">*</span></label>
+          <input id="f-implementer" class="form-input" placeholder="Name of person executing the change" />
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost btn-sm" onclick="closeSubmit()">Cancel</button>
+      <button class="btn btn-ghost btn-sm" onclick="validateAndSubmit(true)">Save as Draft</button>
+      <button class="btn btn-primary btn-sm" onclick="validateAndSubmit(false)">Submit for Review</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ── Data ── */
+let CHANGES = [
+  { id:'NYL-0044', title:'Core Switch Firmware Upgrade – Albany Datacenter', requestor:'J. Martinez', status:'In Progress', risk:'High', window:'2025-04-17 02:00', site:'Albany DC', implementer:'R. Huang', sfTicket:'SF-112847', crTicket:'CR-2025-041', dateSubmitted:'Apr 10, 2025', dateRequired:'Apr 17, 2025', scope:'Upgrade core switches from firmware 8.4.1 to 8.6.2 to address known CVEs and improve LACP stability.', steps:'1. Pre-change health check\n2. Backup running config\n3. Stage firmware on switch\n4. Schedule reload during window\n5. Verify adjacencies post-reload', rollback:'Reload from backup config. If non-recoverable, failover to redundant path and escalate.', approvals:{NOC:'approved',FieldServices:'approved',Software:'approved',Engineering:'approved'} },
+  { id:'NYL-0043', title:'Player Tracking DB Index Rebuild', requestor:'S. Collins', status:'Scheduled', risk:'Medium', window:'2025-04-18 01:00', site:'NYL-PROD-DB-02', implementer:'S. Collins', sfTicket:'SF-112801', crTicket:'CR-2025-040', dateSubmitted:'Apr 09, 2025', dateRequired:'Apr 18, 2025', scope:'Rebuild fragmented indexes on player_sessions table to resolve query degradation.', steps:'1. Confirm maintenance mode\n2. Run DBCC INDEXDEFRAG\n3. Monitor I/O during rebuild\n4. Validate query plans post-rebuild', rollback:'Indexes are non-destructive — no rollback needed. If performance degrades, restore from pre-job snapshot.', approvals:{NOC:'approved',FieldServices:'approved',Software:'approved',Engineering:'approved'} },
+  { id:'NYL-0042', title:'Firewall Rule Update – NYSGC Reporting Subnet', requestor:'P. Davis', status:'Internal Review', risk:'High', window:'2025-04-19 00:00', site:'NYL-FW-01', implementer:'T. Brooks', sfTicket:'SF-112765', crTicket:'', dateSubmitted:'Apr 08, 2025', dateRequired:'Apr 19, 2025', scope:'Add ACL permit entries for new NYSGC reporting endpoints per regulatory directive.', steps:'1. Review new subnet ranges from NYSGC letter\n2. Draft ACL entries in staging\n3. Peer review with Engineering\n4. Push to FW-01 during window', rollback:'Remove added permit lines and reload ACL set. Test connectivity rollback within 5 minutes.', approvals:{NOC:'approved',FieldServices:'pending',Software:'pending',Engineering:'pending'} },
+  { id:'NYL-0041', title:'SSL Certificate Renewal – Public API Gateway', requestor:'M. Kim', status:'Internal Approved', risk:'Low', window:'2025-04-16 22:00', site:'NYL-APIGW-01', implementer:'M. Kim', sfTicket:'SF-112700', crTicket:'CR-2025-039', dateSubmitted:'Apr 07, 2025', dateRequired:'Apr 16, 2025', scope:'Renew expiring wildcard certificate before 30-day expiry window closes.', steps:'1. Generate CSR\n2. Submit to CA\n3. Install cert on API gateway\n4. Verify TLS handshake', rollback:'Revert to previous cert from backup keystore.', approvals:{NOC:'approved',FieldServices:'approved',Software:'approved',Engineering:'approved'} },
+  { id:'NYL-0040', title:'Network Monitoring Agent Rollout – Site Rochester', requestor:'D. Chen', status:'Pending NYSGC', risk:'Medium', window:'2025-04-20 03:00', site:'Site Rochester', implementer:'D. Chen', sfTicket:'SF-112688', crTicket:'CR-2025-038', dateSubmitted:'Apr 06, 2025', dateRequired:'Apr 20, 2025', scope:'Deploy updated monitoring agent version 4.2 to all Rochester site endpoints.', steps:'1. Stage installer on jump host\n2. Deploy via Ansible playbook\n3. Verify agent check-ins\n4. Update monitoring dashboard', rollback:'Run uninstall playbook. Revert to agent 4.1 from package cache.', approvals:{NOC:'approved',FieldServices:'approved',Software:'approved',Engineering:'approved'} },
+  { id:'NYL-0039', title:'Backup Policy Update – Retention Rule Change', requestor:'R. Huang', status:'NYSGC Approved', risk:'Low', window:'2025-04-21 01:00', site:'Backup Controller', implementer:'R. Huang', sfTicket:'SF-112600', crTicket:'CR-2025-037', dateSubmitted:'Apr 05, 2025', dateRequired:'Apr 21, 2025', scope:'Extend backup retention from 30 to 90 days per compliance requirement.', steps:'1. Update policy in backup console\n2. Validate schedule\n3. Confirm storage capacity headroom', rollback:'Revert retention rule to 30 days.', approvals:{NOC:'approved',FieldServices:'approved',Software:'approved',Engineering:'approved'} },
+  { id:'NYL-0038', title:'Slot Machine Software Patch – Batch A Sites', requestor:'T. Brooks', status:'Completed', risk:'High', window:'2025-04-14 01:00', site:'Sites A, C, F', implementer:'T. Brooks', sfTicket:'SF-112540', crTicket:'CR-2025-036', dateSubmitted:'Apr 03, 2025', dateRequired:'Apr 14, 2025', scope:'Apply mandatory software patch 11.2.4 to slot endpoints at three sites.', steps:'1. Stage patch on site servers\n2. Push via deployment tool\n3. Reboot endpoints\n4. Validate game launch', rollback:'Rollback to 11.2.3 using deployment tool revert function.', approvals:{NOC:'approved',FieldServices:'approved',Software:'approved',Engineering:'approved'} },
+];
+
+let nextId = 45;
+const CURRENT_USER = 'Paul D.';
+const CURRENT_ROLE = 'NOC';
+
+/* ── Toast ── */
+function toast(msg, type='success'){
+  const t = document.createElement('div');
+  t.style.cssText = `position:fixed;bottom:24px;right:24px;z-index:999;background:${type==='success'?'var(--success)':type==='error'?'var(--danger)':'var(--warning)'};color:#fff;padding:10px 18px;border-radius:8px;font-size:13px;font-weight:500;box-shadow:0 4px 16px rgba(0,0,0,0.4);transition:opacity 0.4s;`;
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(()=>{ t.style.opacity='0'; setTimeout(()=>t.remove(),400); }, 2800);
+}
+
+/* ── Helpers ── */
+const STATUS_CLASS = {
+  'Draft':'s-draft','Internal Review':'s-review','Internal Approved':'s-internal-approved',
+  'Pending NYSGC':'s-nysgc','NYSGC Approved':'s-nysgc-approved','Scheduled':'s-scheduled',
+  'In Progress':'s-in-progress','Completed':'s-completed','Failed / Rolled Back':'s-failed'
+};
+const ROLE_KEY = {NOC:'NOC','Field Services':'FieldServices',Software:'Software',Engineering:'Engineering'};
+const RISK_CLASS = { 'Low':'r-low','Medium':'r-medium','High':'r-high' };
+const today = ()=>{ const d=new Date(); return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}); };
+
+function statusPill(s){ return `<span class="status ${STATUS_CLASS[s]||'s-draft'}">${s}</span>`; }
+function riskPill(r){ return `<span class="risk ${RISK_CLASS[r]||'r-low'}">${r}</span>`; }
+
+function refreshAll(){
+  buildTable(document.getElementById('dash-table'), CHANGES.slice(0,5));
+  buildTable(document.getElementById('all-table'), CHANGES);
+  buildTable(document.getElementById('my-table'), CHANGES.filter(c=>c.requestor===CURRENT_USER));
+  buildApprovals();
+  buildNOC();
+  updateStats();
+}
+
+function updateStats(){
+  const active = CHANGES.filter(c=>!['Completed','Failed / Rolled Back'].includes(c.status)).length;
+  const pending = CHANGES.filter(c=>['Internal Review','Internal Approved'].includes(c.status)).length;
+  const nysgc = CHANGES.filter(c=>c.status==='Pending NYSGC').length;
+  const sched = CHANGES.filter(c=>c.status==='Scheduled').length;
+  document.querySelectorAll('.stat-value')[0].textContent = active;
+  document.querySelectorAll('.stat-value')[1].textContent = pending;
+  document.querySelectorAll('.stat-value')[2].textContent = nysgc;
+  document.querySelectorAll('.stat-value')[3].textContent = sched;
+  const pendingApprovals = CHANGES.filter(c=>['Internal Review','Internal Approved'].includes(c.status));
+  document.querySelector('.nav-badge').textContent = pendingApprovals.length;
+}
+
+/* ── Table ── */
+function buildTable(el, rows){
+  if(!el) return;
+  el.innerHTML = `<thead><tr>
+    <th>Change ID</th><th>Title / Site</th><th>Status</th><th>Risk</th><th>JIRA / SF · CR Tickets</th><th>Date Submitted</th><th>Date Required</th><th>Requestor</th>
+  </tr></thead><tbody>${rows.length ? rows.map(c=>`
+    <tr onclick="openDetail('${c.id}')">
+      <td><span class="chg-id">${c.id}</span></td>
+      <td><div class="chg-title">${c.title}</div><div class="chg-meta">${c.site}</div></td>
+      <td>${statusPill(c.status)}</td>
+      <td>${riskPill(c.risk)}</td>
+      <td><div style="font-size:11px;color:var(--text-muted)">${c.sfTicket||'—'}</div><div style="font-size:11px;color:var(--text-dim)">${c.crTicket||'—'}</div></td>
+      <td style="font-size:12px;color:var(--text-muted);white-space:nowrap">${c.dateSubmitted}</td>
+      <td style="font-size:12px;color:var(--text-muted);white-space:nowrap">${c.dateRequired}</td>
+      <td style="font-size:12px;color:var(--text-muted)">${c.requestor}</td>
+    </tr>`).join('') : '<tr><td colspan="8" style="text-align:center;padding:32px;color:var(--text-dim);font-size:13px">No changes found</td></tr>'}</tbody>`;
+}
+
+/* ── Approvals ── */
+function buildApprovals(){
+  const pending = CHANGES.filter(c=>['Internal Review','Internal Approved'].includes(c.status));
+  const el = document.getElementById('approval-cards');
+  if(!pending.length){ el.innerHTML=`<div class="empty" style="grid-column:1/-1">No changes pending approval.</div>`; return; }
+  el.innerHTML = pending.map(c=>`
+    <div class="approval-card">
+      <div class="approval-card-header">
+        <div>
+          <div class="approval-card-title">${c.title}</div>
+          <div class="approval-card-id">${c.id} · ${c.site}</div>
+        </div>
+        ${statusPill(c.status)}
+      </div>
+      <div>
+        ${buildApprovalRow('NOC','Paul D.',c.id,c.approvals.NOC)}
+        ${buildApprovalRow('Field Services','K. Walsh',c.id,c.approvals.FieldServices)}
+        ${buildApprovalRow('Software','S. Collins',c.id,c.approvals.Software)}
+        ${buildApprovalRow('Engineering','R. Huang',c.id,c.approvals.Engineering)}
+      </div>
+    </div>
+  `).join('');
+}
+
+function buildApprovalRow(role, name, changeId, state){
+  const rkey = ROLE_KEY[role]||role;
+  let badge;
+  if(state==='approved') badge=`<span class="approved-tag">✓ Approved</span>`;
+  else if(state==='rejected') badge=`<span class="rejected-tag">✗ Rejected</span>`;
+  else badge=`<div style="display:flex;gap:6px">
+    <button class="approve-btn approve" onclick="doApproval('${changeId}','${rkey}','approved');event.stopPropagation()">Approve</button>
+    <button class="approve-btn reject" onclick="doApproval('${changeId}','${rkey}','rejected');event.stopPropagation()">Reject</button>
+  </div>`;
+  return `<div class="approval-role-row">
+    <div><div class="role-name">${role}</div><div class="role-approver">${name}</div></div>
+    ${badge}
+  </div>`;
+}
+
+function doApproval(changeId, roleKey, decision){
+  const c = CHANGES.find(x=>x.id===changeId);
+  if(!c) return;
+  c.approvals[roleKey] = decision;
+  if(decision==='rejected'){
+    c.status = 'Draft';
+    toast(`${changeId} rejected — returned to Draft`, 'error');
+  } else {
+    const allApproved = Object.values(c.approvals).every(v=>v==='approved');
+    if(allApproved && c.status==='Internal Review'){
+      c.status = 'Internal Approved';
+      toast(`${changeId} — all roles approved. Status: Internal Approved`, 'success');
+    } else {
+      toast(`Approval recorded for ${changeId}`, 'success');
+    }
+  }
+  refreshAll();
+}
+
+/* ── NOC ── */
+function buildNOC(){
+  const inProg = CHANGES.filter(c=>c.status==='In Progress');
+  const sched = CHANGES.filter(c=>c.status==='Scheduled');
+  const el = document.getElementById('noc-cards');
+  const cards = [
+    ...inProg.map(c=>`
+      <div class="noc-card" style="border-color:rgba(79,142,247,0.3)">
+        <div class="noc-phase" style="color:var(--accent)">▶ In Progress</div>
+        <div class="noc-change-name">${c.title}</div>
+        <div class="noc-window">${c.window} · ${c.site}</div>
+        <div class="noc-action-row">
+          <button class="btn btn-ghost btn-sm" onclick="markNOC('${c.id}','Completed')">Mark Stable</button>
+          <button class="btn btn-ghost btn-sm" onclick="markNOC('${c.id}','Failed / Rolled Back')">Log Incident</button>
+        </div>
+      </div>`),
+    ...sched.slice(0,2).map(c=>`
+      <div class="noc-card">
+        <div class="noc-phase">Upcoming</div>
+        <div class="noc-change-name">${c.title}</div>
+        <div class="noc-window">${c.window} · ${c.site}</div>
+        <div class="noc-action-row"><button class="btn btn-ghost btn-sm" onclick="markNOC('${c.id}','In Progress')">Start Change</button></div>
+      </div>`)
+  ];
+  el.innerHTML = cards.length ? cards.join('') : `<div class="empty" style="grid-column:1/-1">No active or upcoming changes.</div>`;
+  buildTable(document.getElementById('noc-table'), sched);
+}
+
+function markNOC(id, newStatus){
+  const c = CHANGES.find(x=>x.id===id);
+  if(!c) return;
+  c.status = newStatus;
+  toast(`${id} → ${newStatus}`, newStatus==='Failed / Rolled Back'?'error':'success');
+  refreshAll();
+}
+
+/* ── Detail Modal ── */
+function openDetail(id){
+  const c = CHANGES.find(x=>x.id===id);
+  if(!c) return;
+  document.getElementById('modal-title').textContent = c.title;
+  document.getElementById('modal-id').textContent = `${c.id} · ${c.requestor} · ${c.site}`;
+  document.getElementById('detail-next-btn').onclick = ()=>advanceStage(c.id);
+  const tl = buildTimeline(c.status);
+  const appRows = [
+    ['NOC','Paul D.',c.approvals.NOC],
+    ['Field Services','K. Walsh',c.approvals.FieldServices],
+    ['Software','S. Collins',c.approvals.Software],
+    ['Engineering','R. Huang',c.approvals.Engineering]
+  ].map(([role,name,state])=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border)">
+      <div><div style="font-size:12px;color:var(--text-muted)">${role}</div><div style="font-size:12px;font-weight:500">${name}</div></div>
+      ${state==='approved'?`<span class="approved-tag">✓ Approved</span>`:state==='rejected'?`<span class="rejected-tag">✗ Rejected</span>`:`<span class="pending-tag">Pending</span>`}
+    </div>`).join('');
+  document.getElementById('modal-body').innerHTML = `
+    <div class="detail-grid">
+      <div class="detail-field"><div class="detail-label">Status</div><div class="detail-val">${statusPill(c.status)}</div></div>
+      <div class="detail-field"><div class="detail-label">Risk Level</div><div class="detail-val">${riskPill(c.risk)}</div></div>
+      <div class="detail-field"><div class="detail-label">Scheduled Start</div><div class="detail-val" style="font-size:13px">${c.window}</div></div>
+      <div class="detail-field"><div class="detail-label">Implementer</div><div class="detail-val">${c.implementer}</div></div>
+      <div class="detail-field"><div class="detail-label">Date Submitted</div><div class="detail-val">${c.dateSubmitted}</div></div>
+      <div class="detail-field"><div class="detail-label">Date Required By</div><div class="detail-val">${c.dateRequired}</div></div>
+      <div class="detail-field"><div class="detail-label">JIRA / SF Ticket</div><div class="detail-val" style="font-family:var(--mono);font-size:12px;color:var(--accent)">${c.sfTicket||'—'}</div></div>
+      <div class="detail-field"><div class="detail-label">CR Ticket</div><div class="detail-val" style="font-family:var(--mono);font-size:12px;color:var(--accent)">${c.crTicket||'—'}</div></div>
+    </div>
+    <div class="detail-block">
+      <div class="detail-block-label">Scope & Description</div>
+      <div class="detail-text">${c.scope}</div>
+    </div>
+    <div class="detail-block">
+      <div class="detail-block-label">Implementation Steps</div>
+      <div class="detail-text" style="white-space:pre-line">${c.steps}</div>
+    </div>
+    <div class="detail-block">
+      <div class="detail-block-label">Rollback Plan</div>
+      <div class="detail-text">${c.rollback}</div>
+    </div>
+    <div class="detail-block">
+      <div class="detail-block-label">Approval Status</div>
+      ${appRows}
+    </div>
+    <div class="detail-block">
+      <div class="detail-block-label">Lifecycle Timeline</div>
+      <div class="timeline">${tl}</div>
+    </div>`;
+  document.getElementById('detail-overlay').classList.add('open');
+}
+
+const STAGES = ['Draft','Internal Review','Internal Approved','Pending NYSGC','NYSGC Approved','Scheduled','In Progress','Completed'];
+const STAGE_DATES_MAP = {};
+
+function buildTimeline(currentStatus){
+  const idx = STAGES.indexOf(currentStatus);
+  return STAGES.map((s,i)=>{
+    const done = i < idx;
+    const active = i === idx;
+    const cls = done ? 'done' : active ? '' : 'pending';
+    const textCol = done ? 'var(--success)' : active ? 'var(--accent)' : 'var(--text-dim)';
+    return `<div class="tl-item">
+      <div class="tl-dot ${cls}"></div>
+      <div class="tl-line"></div>
+      <div>
+        <div class="tl-label" style="color:${textCol}">${s}</div>
+        ${done||active ? `<div class="tl-time">${STAGE_DATES_MAP[s]||today()}</div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function advanceStage(id){
+  const c = CHANGES.find(x=>x.id===id);
+  if(!c) return;
+  const idx = STAGES.indexOf(c.status);
+  if(idx < 0 || idx >= STAGES.length-1){ toast('Already at final stage','error'); return; }
+  c.status = STAGES[idx+1];
+  toast(`${id} advanced to: ${c.status}`,'success');
+  closeDetail();
+  refreshAll();
+}
+
+/* ── Submit ── */
+function openSubmitModal(){
+  document.getElementById('submit-overlay').classList.add('open');
+  const dateField = document.getElementById('f-date-submitted');
+  if(dateField){ const d=new Date(); dateField.value=d.toISOString().split('T')[0]; }
+}
+function closeSubmit(){ document.getElementById('submit-overlay').classList.remove('open'); }
+function closeSubmitIfBg(e){ if(e.target.id==='submit-overlay') closeSubmit(); }
+
+function getCheckedSites(){
+  return [...document.querySelectorAll('#submit-overlay input[type=checkbox]:checked')].map(cb=>cb.parentElement.textContent.trim()).join(', ');
+}
+
+function validateAndSubmit(asDraft){
+  const title = document.getElementById('f-title').value.trim();
+  const scope = document.getElementById('f-scope').value.trim();
+  const sites = getCheckedSites();
+  const servers = document.getElementById('f-servers').value.trim();
+  const risk = document.getElementById('f-risk').value;
+  const startDt = document.getElementById('f-start').value;
+  const steps = document.getElementById('f-steps').value.trim();
+  const rollback = document.getElementById('f-rollback').value.trim();
+  const implementer = document.getElementById('f-implementer').value.trim();
+  const dateRequired = document.getElementById('f-date-required').value;
+
+  if(!asDraft){
+    const missing = [];
+    if(!title) missing.push('Change Title');
+    if(!scope) missing.push('Scope / Description');
+    if(!sites) missing.push('Affected Sites (select at least one)');
+    if(!servers) missing.push('Affected Servers');
+    if(!risk) missing.push('Risk Level');
+    if(!startDt) missing.push('Scheduled Start Date / Time');
+    if(!steps) missing.push('Implementation Steps');
+    if(!rollback) missing.push('Rollback Plan');
+    if(!implementer) missing.push('Implementer');
+    if(!dateRequired) missing.push('Date Required By');
+    if(missing.length){ toast('Missing required fields: ' + missing.slice(0,3).join(', ') + (missing.length>3?'…':''), 'error'); return; }
+  }
+
+  const newId = `NYL-${String(nextId++).padStart(4,'0')}`;
+  const dateSubmitted = today();
+  const dateReqFmt = dateRequired ? new Date(dateRequired+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) : '—';
+
+  CHANGES.unshift({
+    id: newId,
+    title: title || '(Draft)',
+    requestor: CURRENT_USER,
+    status: asDraft ? 'Draft' : 'Internal Review',
+    risk: risk || 'Low',
+    window: startDt || '—',
+    site: sites || servers || '—',
+    implementer: implementer || '—',
+    sfTicket: document.getElementById('f-sf').value.trim(),
+    crTicket: document.getElementById('f-cr').value.trim(),
+    dateSubmitted,
+    dateRequired: dateReqFmt,
+    scope: scope || '—',
+    steps: steps || '—',
+    rollback: rollback || '—',
+    approvals: {NOC:'pending',FieldServices:'pending',Software:'pending',Engineering:'pending'}
+  });
+
+  closeSubmit();
+  resetForm();
+  toast(`${newId} ${asDraft?'saved as Draft':'submitted for Internal Review'}`, 'success');
+  refreshAll();
+}
+
+function resetForm(){
+  ['f-title','f-scope','f-servers','f-sf','f-cr','f-steps','f-rollback','f-implementer'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+  ['f-risk','f-start','f-date-required'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+  document.querySelectorAll('#submit-overlay input[type=checkbox]').forEach(cb=>cb.checked=false);
+}
+
+/* ── Navigation ── */
+function closeDetail(){ document.getElementById('detail-overlay').classList.remove('open'); }
+function closeDetailIfBg(e){ if(e.target.id==='detail-overlay') closeDetail(); }
+
+const PAGE_META = {
+  dashboard: ['Dashboard','Overview of all active changes'],
+  'all-changes': ['All Changes','Full change register'],
+  approvals: ['Approvals Queue','Changes awaiting your review'],
+  noc: ['NOC Operational View','Live change monitoring for operations'],
+  'my-changes': ['My Changes','Changes you have submitted'],
+};
+
+function switchView(v){
+  document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
+  document.getElementById('view-'+v).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  const [title,sub] = PAGE_META[v]||['–',''];
+  document.getElementById('page-title').textContent = title;
+  document.getElementById('page-sub').textContent = sub;
+}
+
+function switchTab(el, tabId){
+  el.closest('.view').querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('tab-pending').style.display = tabId==='tab-pending'?'':'none';
+  document.getElementById('tab-completed').style.display = tabId==='tab-completed'?'':'none';
+}
+
+function filterChanges(q){ buildTable(document.getElementById('all-table'), CHANGES.filter(c=>c.title.toLowerCase().includes(q.toLowerCase())||c.id.includes(q)||c.requestor.toLowerCase().includes(q.toLowerCase()))); }
+function filterByStatus(s){ buildTable(document.getElementById('all-table'), s?CHANGES.filter(c=>c.status===s):CHANGES); }
+
+/* ── Init ── */
+refreshAll();
+</script>
+</body>
+</html>
